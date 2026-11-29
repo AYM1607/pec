@@ -2,11 +2,12 @@
 
 module ulx3s_top (
     input logic clk_25mhz,
-    output logic [7:0] led
+    output logic [7:0] led,
+    output logic ftdi_rxd
 );
-
     logic clk_50mhz;
     logic pll_lock;
+    assign led = {8{1'b0}}; // Unused for now.
 
     // The PEC ASIC runs at 50MHz, match it with a PLL
     // so we can stay time accurate during fpga prototyping.
@@ -47,11 +48,6 @@ module ulx3s_top (
     logic synced_rst_n;
     assign synced_rst_n = rst_sync_n[2];
     
-    logic [26:0] cnt;
-    always_ff @(posedge clk_50mhz)
-        if (synced_rst_n)   cnt <= cnt + 1;
-        else                cnt <= 27'b0;
-
-    assign led = {cnt[27:19]};
-
+    // Send hello world through the ftdi serial port.
+    uart_tx_hello uhello(clk_50mhz, synced_rst_n, ftdi_rxd);
 endmodule
