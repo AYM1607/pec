@@ -8,9 +8,10 @@ Notes:
   [ ] Define the memory map: control registers, per SM pages, program RAM windows, FIFO windows, debug page.
   [ ] Frame protocol on the byte stream: fixed size frames, sync bytes, checksum, reply per frame.
   [ ] CTRL semantics: enable/halt/step/restart. Program RAM writable only while halted, clkdiv changes land on tick boundaries.
-  [ ] uart_rx: oversampled start detect + mid cell sampling; BAUD_DIV shared with uart_tx.
-  [ ] uart_tx reused as the status/readback channel.
-  [ ] Confirm the TT carrier UART pins.
+  [x] uart_rx: oversampled start detect + mid cell sampling; BAUD_DIV shared with uart_tx.
+  [x] uart_tx: implemented with a shift register and integer divided CE.
+  [ ] uart_echo: First demo on the tt_um module! (use a register to absorb an off by 1 in cycle count between rx and tx blocks)
+  [x] Confirm the TT carrier UART pins.
 [ ] Core with pull, set, out and jump to implement UART TX.
   [ ] Integer Clock divider.
   [ ] Input FIFO plus OSR.

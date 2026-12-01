@@ -31,6 +31,7 @@ mise puts oss-cad-suite/bin on PATH. Run everything from repo root.
 
 ## Conventions
 
+- Pass one-cycle output pulses through a flop. `assign valid = (state == X && ctr == 0)` glitches when both registers flip on the same edge, a flop hides it at the cost of, well... One flop.
 - Tests target the TT boundary (test/tb.sv wraps the tt_um ports). Wrapper code gets separate tests, and never hardens.
 - Keep `PROJECT_SOURCES` in test/Makefile in sync with `source_files` in info.yaml. Only src/ files harden.
 - Reset style: assert async, release through a 2-3 flop synchronizer inside the core. Raw rst_n feeds only that synchronizer.
