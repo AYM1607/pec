@@ -15,6 +15,9 @@ project:
   # Keep `PROJECT_SOURCES` in test/Makefile up to date.
   source_files:
     - "pec.sv"
+    - "uart/uart_tx.sv"
+    - "uart/uart_rx.sv"
+    - "uart/uart_echo.sv"
 
 # Don't delete any pin even if unused.
 # This section is for the datasheet/website.

@@ -1,4 +1,6 @@
-read_verilog -sv fpga/src/uart_tx.sv
-read_verilog -sv fpga/src/uart_tx_hello.sv
+read_verilog -sv src/uart/uart_tx.sv
+read_verilog -sv src/uart/uart_rx.sv
+read_verilog -sv src/uart/uart_echo.sv
+read_verilog -sv src/pec.sv
 read_verilog -sv fpga/src/ulx3s_top.sv
 synth_ecp5 -top ulx3s_top -json build/ulx3s.json

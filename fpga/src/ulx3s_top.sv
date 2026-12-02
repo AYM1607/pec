@@ -2,12 +2,10 @@
 
 module ulx3s_top (
     input logic clk_25mhz,
-    output logic [7:0] led,
-    output logic ftdi_rxd
+    input logic [6:0]btn,
+    output logic ftdi_rxd,
+    input logic ftdi_txd
 );
-    logic clk_50mhz;
-    logic pll_lock;
-    assign led = {8{1'b0}}; // Unused for now.
 
     // The PEC ASIC runs at 50MHz, match it with a PLL
     // so we can stay time accurate during fpga prototyping.
@@ -16,6 +14,8 @@ module ulx3s_top (
     // f_VCO = f_CLKOP * CLKOP_DIV = 400MHz (within the 400..800MHz range)
     //
     // Derived from prjtrellis: https://github.com/YosysHQ/prjtrellis/blob/9febd0ee5e86ebe8e7342c98ef68419ebea24e24/examples/ulx3s/pll_120.v#L11-L45
+    logic clk_50mhz;
+    logic pll_lock;
     (* ICP_CURRENT="12" *)
     (* LPF_RESISTOR="8" *)
     (* MFG_ENABLE_FILTEROPAMP="1" *)
@@ -37,17 +37,31 @@ module ulx3s_top (
         .STDBY  (1'b0)
     );
 
-    // TODO(jmug): The wrapper should not polish the reset,
-    // pass reset button & pll_lock raw to tt_um module and
-    // build this synchronizer inside, keeping it here just for testing.
-    logic [2:0] rst_sync_n;
-    always_ff @(posedge clk_50mhz or negedge pll_lock)
-        if (!pll_lock)  rst_sync_n <= 3'b000; // Hold it in reset until pll locks.
-        else            rst_sync_n <= {rst_sync_n[1:0], 1'b1};
+    // These are the signals required by PEC.
+    logic [7:0] ui_in;    // Dedicated inputs
+    logic [7:0] uo_out;   // Dedicated outputs
+    logic [7:0] uio_in;   // IOs: Input path
+    logic [7:0] uio_out;  // IOs: Output path
+    logic [7:0] uio_oe;   // IOs: Enable path (active high: 0=input, 1=output)
+    logic       rst_n;
+    tt_um_aym1607_pec pec(
+        ui_in,
+        uo_out,
+        uio_in,
+        uio_out,
+        uio_oe,
+        1'b1,       // This is ena, pretty much ignored by PEC.
+        clk_50mhz,  // IMPORTANT: Use the 50MHz clock to stay clock accurate with silicon.
+        rst_n
+    );
 
-    logic synced_rst_n;
-    assign synced_rst_n = rst_sync_n[2];
-    
-    // Send hello world through the ftdi serial port.
-    uart_tx_hello uhello(clk_50mhz, synced_rst_n, ftdi_rxd);
+    // Connect upper bits of in and out to the FTDI's tx and rx respectively.
+    assign ftdi_rxd = uo_out[7];
+    assign ui_in = { ftdi_txd, {7{1'b0}} };
+    // Tie the bidirectional input to 0 for now.
+    assign uio_in = { 8{1'b0} };
+
+    // Physical button is active high, so both of these signals signify
+    // a reset when they're LOW.
+    assign rst_n = btn[0] && pll_lock;
 endmodule

@@ -28,7 +28,7 @@ module uart_tx #(
             baud_counter <= CTR_W' (BAUD_DIV-1);    // Sub 1 because we spend a cycle on 0.
         else if (wr && !busy)                       // Reset counter aligned with the accept condition.
             baud_counter <= CTR_W' (BAUD_DIV-1);
-        else if (baud_counter > 0)                       // Counting down from BAUD_DIV.
+        else if (baud_counter > 0)                  // Counting down from BAUD_DIV.
             baud_counter <= baud_counter - 1;
         else
             baud_counter <= CTR_W' (BAUD_DIV-1);    // Counter reached 0.
